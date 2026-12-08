@@ -388,41 +388,7 @@ if (window.gsap && window.ScrollTrigger){
   const vio = new IntersectionObserver(es=>es.forEach(e=> e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)), {threshold:.05});
   vio.observe($("#heroStage")); vio.observe($("#expStage"));
 
-  /* ---- HERO scene ---- */
-  try {
-    const H = makeScene($("#heroCanvas"), { leaves:34 });
-    const mats = spoonMaterials();
-    const main = createSpoon(mats); main.scale.setScalar(.92); main.rotation.z = -.32; H.scene.add(main);
-    const left = createSpoon(spoonMaterials()); left.scale.setScalar(.62);
-    left.position.set(-3.1,-.6,-1.6); left.rotation.set(.2,-.5,.55); H.scene.add(left);
-    const right = createSpoon(spoonMaterials()); right.scale.setScalar(.5);
-    right.position.set(3.2,.9,-1.8); right.rotation.set(-.15,.6,-.5); H.scene.add(right);
-    let mx = 0, my = 0, tx = 0, ty = 0;
-    $("#heroStage").addEventListener("pointermove", e=>{
-      const r = e.currentTarget.getBoundingClientRect();
-      tx = ((e.clientX-r.left)/r.width - .5)*2; ty = ((e.clientY-r.top)/r.height - .5)*2;
-    });
-    (function heroLoop(t){
-      requestAnimationFrame(heroLoop);
-      if (!visible.has($("#heroStage"))) return;
-      const time = t*.001;
-      mx += (tx-mx)*.045; my += (ty-my)*.045;
-      main.rotation.y = Math.sin(time*.45)*.55 + mx*.85;
-      main.rotation.x = Math.sin(time*.3)*.12 + my*.4;
-      main.position.y = Math.sin(time*1.1)*.22;
-      main.position.x = mx*.35;
-      left.position.y = -.6 + Math.sin(time*1.3+2)*.25; left.rotation.y = -.5 + Math.sin(time*.5)*.4;
-      right.position.y = .9 + Math.sin(time*1.15+4)*.22; right.rotation.y = .6 + Math.cos(time*.45)*.4;
-      H.leafArr.forEach(l=>{
-        l.position.y -= l.userData.vy; l.rotation.z += l.userData.vr; l.rotation.x += l.userData.vr*.7;
-        l.position.x += Math.sin(time*1.4 + l.userData.sway)*.006;
-        if (l.position.y < -4.4) l.position.y = 4.4;
-      });
-      H.renderer.render(H.scene, H.camera);
-    })(0);
-  } catch(e){ console.warn("Hero 3D failed", e); }
-
-  /* ---- VIEWER scene ---- */
+  /* ---- VIEWER scene (3D spoons live here only — hero background stays clean) ---- */
   try {
     const V = makeScene($("#viewerCanvas"), { leaves:16 });
     const mats = spoonMaterials();
