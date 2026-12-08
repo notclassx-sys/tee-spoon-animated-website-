@@ -271,13 +271,27 @@ attachTilt(document.querySelectorAll(".tilt"));
     });
   }
   reset(); addEventListener("resize", reset);
-  new IntersectionObserver(es=>es.forEach(e=>heroVisible = e.isIntersecting),{threshold:.02}).observe(hero);
+  /* real <video> background (desktop + mobile) — swap Ken Burns images once it plays */
+  const hv = $("#heroVideo"), heroBg = $("#heroBg");
+  if (hv){
+    const markPlaying = ()=> heroBg && heroBg.classList.add("has-video");
+    hv.addEventListener("playing", markPlaying);
+    hv.addEventListener("canplay", ()=>{ if (!hv.paused) markPlaying(); });
+    if (reduced) hv.pause();
+  }
+  new IntersectionObserver(es=>es.forEach(e=>{
+    heroVisible = e.isIntersecting;
+    if (hv && !reduced && !document.body.classList.contains("bg-paused")){
+      if (heroVisible) hv.play().catch(()=>{}); else hv.pause();
+    }
+  }),{threshold:.02}).observe(hero);
   if (!reduced) loop();
   const tg = $("#bgToggle");
   if (tg) tg.addEventListener("click", ()=>{
     const on = document.body.classList.toggle("bg-paused");
     tg.textContent = on ? "▶ Play background" : "⏸ Pause background";
     tg.setAttribute("aria-pressed", on);
+    if (hv){ if (on) hv.pause(); else hv.play().catch(()=>{}); }
     if (on) ctx.clearRect(0,0,W,H);
   });
 })();
